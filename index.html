@@ -479,7 +479,6 @@ function tapTempo(){const n=performance.now();tapTimes.push(n);if(tapTimes.lengt
 function togglePlay(){initAudio();isPlaying=!isPlaying;const b=$('playBtn');b.textContent=isPlaying?'⏹ STOP':'▶ START';b.classList.toggle('playing',isPlaying);if(isPlaying){currentStep=0;nextNoteTime=audioCtx.currentTime+.05;requestWakeLock()}}
 
 let gyroBaseBeta=null,gyroBaseGamma=null;
-let gyroBaseBeta=null,gyroBaseGamma=null;
 function onGyro(e){
   if(!gyroOn||e.beta===null)return;
   if(gyroBaseBeta===null){gyroBaseBeta=e.beta;gyroBaseGamma=e.gamma||0}
@@ -501,6 +500,7 @@ async function toggleGyro(){
     $('gyroDot').style.left='50%';$('gyroDot').style.top='50%';
   }
 }
+
 function toggleRecord(){
   initAudio();const b=$('recBtn');
   if(!isRec){if(typeof MediaRecorder==='undefined')return;recChunks=[];const mt=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'';recorder=mt?new MediaRecorder(mediaDest.stream,{mimeType:mt}):new MediaRecorder(mediaDest.stream);recorder.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data)};recorder.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(recChunks,{type:mt||'audio/ogg'}));a.download='orbital-sacred-'+bpm+'bpm.webm';a.click()};recorder.start();isRec=true;b.textContent='⏹';b.classList.add('rec-on');if(!isPlaying)togglePlay()}
