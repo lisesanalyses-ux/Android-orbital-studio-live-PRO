@@ -1,16 +1,45 @@
 {
   "name": "Orbital Sacred Pro",
   "short_name": "OrbitalSynth",
+  "description": "Živé orbitální studio, sekvencer a harmonický přehrávač pro Android.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
   "orientation": "any",
   "background_color": "#06080d",
   "theme_color": "#06080d",
+  "lang": "cs",
+  "categories": ["music", "entertainment", "utilities"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2306080d'/%3E%3Ccircle cx='96' cy='96' r='68' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Cpolygon points='96,28 164,96 96,164 28,96' fill='none' stroke='%23facc15' stroke-width='6'/%3E%3Ccircle cx='96' cy='96' r='14' fill='%23fb7185'/%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
