@@ -494,7 +494,6 @@ function onGyro(e){
   setMacro('energy',Math.round(normX*100));setMacro('space',Math.round(normY*100));
   setOrbitSpeed(Math.round(100+tiltIntensity*120));setLFO(Math.round(tiltIntensity*65));
 }
-
 async function toggleGyro(){
   initAudio();const b=$('gyroBtn');
   if(!gyroOn){
@@ -516,6 +515,11 @@ function toggleRecord(){
 
 buildHexGrid();
 requestAnimationFrame(loop);
+  if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
