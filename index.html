@@ -479,7 +479,7 @@ function tapTempo(){const n=performance.now();tapTimes.push(n);if(tapTimes.lengt
 function togglePlay(){initAudio();isPlaying=!isPlaying;const b=$('playBtn');b.textContent=isPlaying?'⏹ STOP':'▶ START';b.classList.toggle('playing',isPlaying);if(isPlaying){currentStep=0;nextNoteTime=audioCtx.currentTime+.05;requestWakeLock()}}
 
 let gyroBaseBeta=null,gyroBaseGamma=null;
-let smoothX=0.5,smoothSpd=1.0;
+let smoothX=0.5,smoothY=0.5;
 
 function onGyro(e){
   if(!gyroOn||e.beta===null)return;
@@ -490,18 +490,17 @@ function onGyro(e){
   if(Math.abs(dGamma)<2)dGamma=0;
 
   const targetX=Math.max(0,Math.min(1,0.5+dGamma/70));
-  const tiltY=Math.max(-1,Math.min(1,-dBeta/35));
-  const targetSpd=1.5+tiltY*1.0;
+  const targetY=Math.max(0,Math.min(1,0.5-dBeta/70));
 
   const alpha=0.18;
   smoothX+=(targetX-smoothX)*alpha;
-  smoothSpd+=(targetSpd-smoothSpd)*alpha;
+  smoothY+=(targetY-smoothY)*alpha;
 
   $('gyroDot').style.left=(smoothX*100)+'%';
-  $('gyroDot').style.top=((1-(0.5+tiltY*0.5))*100)+'%';
+  $('gyroDot').style.top=((1-smoothY)*100)+'%';
 
   setMacro('energy',Math.round(smoothX*100));
-  setOrbitSpeed(Math.round(smoothSpd*100));
+  setMacro('space',Math.round(smoothY*100));
 }
 
 async function toggleGyro(){
@@ -510,11 +509,11 @@ async function toggleGyro(){
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       try{const res=await DeviceOrientationEvent.requestPermission();if(res!=='granted'){alert('Povol přístup k senzorům pohybu.');return}}catch(err){return}
     }
-    gyroBaseBeta=null;gyroBaseGamma=null;smoothX=0.5;smoothSpd=1.0;
+    gyroBaseBeta=null;gyroBaseGamma=null;smoothX=0.5;smoothY=0.5;
     gyroOn=true;window.addEventListener('deviceorientation',onGyro);b.classList.add('gyro-on');b.textContent='📱 GYRO: ZAP';
   }else{
     gyroOn=false;window.removeEventListener('deviceorientation',onGyro);b.classList.remove('gyro-on');b.textContent='📱 GYRO';
-    $('gyroDot').style.left='50%';$('gyroDot').style.top='50%';setOrbitSpeed(100);
+    $('gyroDot').style.left='50%';$('gyroDot').style.top='50%';
   }
 }
 
