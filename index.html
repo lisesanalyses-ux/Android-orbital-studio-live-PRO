@@ -111,7 +111,14 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
       <h3>🪐 Planety & Paměť Projektu</h3>
       <div id="studioOrbitList" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px"></div>
       <div class="row" style="margin-bottom:5px"><button style="flex:1" onclick="copySceneTo(1)">A → B</button><button style="flex:1" onclick="copySceneTo(2)">A → C</button><button style="flex:1" onclick="copySceneTo(3)">A → D</button></div>
-      <div class="row"><button style="flex:1;background:#065f46;border-color:#10b981" onclick="saveProject()">💾 ULOŽIT SET</button><button style="flex:1;background:#1e3a8a;border-color:#3b82f6" onclick="loadProject()">📂 NAČÍST SET</button></div>
+      <div class="row" style="margin-bottom:5px">
+        <select id="savedSetsSelect" style="flex:1;margin-bottom:0"></select>
+        <button onclick="deleteSelectedSet()">🗑️</button>
+      </div>
+      <div class="row">
+        <button style="flex:1;background:#065f46;border-color:#10b981" onclick="saveProject()">💾 ULOŽIT SET</button>
+        <button style="flex:1;background:#1e3a8a;border-color:#3b82f6" onclick="loadProject()">📂 NAČÍST SET</button>
+      </div>
     </div>
   </div>
 </div>
@@ -454,6 +461,28 @@ function rotateHarmony(s){harmonyShift=(harmonyShift+s)%12;buildHexGrid();update
 function setWash(e,on){if(e)e.preventDefault();initAudio();washOn=on;$('fxWash').classList.toggle('engaged',on);if(hpFilter)hpFilter.frequency.setTargetAtTime(on?700:20,audioCtx.currentTime,.05)}
 function setRoll(e,on){if(e)e.preventDefault();initAudio();rollOn=on;$('fxRoll').classList.toggle('engaged',on)}
 
+const SETS_KEY='orbital_sacred_sets_v1';
+function getSavedSets(){
+  try{
+    const list=JSON.parse(localStorage.getItem(SETS_KEY)||'[]');
+    if(Array.isArray(list)&&list.length)return list;
+    const legacy=localStorage.getItem('orbital_sacred_set');
+    if(legacy){const p=JSON.parse(legacy);return[{id:'legacy',name:'Původní set',savedAt:'',bpm:p.bpm||135,harmonyShift:p.harmonyShift||0,scenes:p.scenes}]}
+    return[];
+  }catch(e){return[]}
+}
+function refreshSavedSetsUI(selectId){
+  const sel=$('savedSetsSelect');if(!sel)return;
+  const sets=getSavedSets();sel.innerHTML='';
+  if(!sets.length){const o=document.createElement('option');o.value='';o.textContent='— Žádné uložené sety —';sel.appendChild(o);return}
+  sets.forEach(s=>{
+    const o=document.createElement('option');o.value=s.id;
+    o.textContent=s.name+(s.bpm?' ('+s.bpm+' BPM)':'');
+    sel.appendChild(o);
+  });
+  if(selectId)sel.value=selectId;
+}
+
 function toggleStudio(){studioOpen=!studioOpen;$('studioDrawer').classList.toggle('open',studioOpen);$('btnStudio').classList.toggle('studio-on',studioOpen);if(studioOpen)buildStudioUI()}
 function shiftBassNote(d){const sc=scenes[currentScene];sc.bass[selBassStep]=1;const idx=bassScale.indexOf(sc.bassPitch[selBassStep]);sc.bassPitch[selBassStep]=bassScale[(idx+d+bassScale.length)%bassScale.length];buildStudioUI()}
 function buildStudioUI(){
@@ -463,10 +492,37 @@ function buildStudioUI(){
   for(let i=0;i<16;i++){const c=document.createElement('div'),on=sc.bass[i];c.className='step-cell'+(on?' on-bass':'')+(selBassStep===i?' sel-bass':'');c.textContent=on?noteNames[(2+harmonyShift+sc.bassPitch[i])%12]:'·';c.onclick=()=>{selBassStep=i;sc.bass[i]=sc.bass[i]?0:1;buildStudioUI()};br.appendChild(c)}
   grid.appendChild(br);
   const ol=$('studioOrbitList');ol.innerHTML='';sc.orbits.forEach((o,i)=>{const b=document.createElement('button');b.style.fontSize='.65rem';b.innerHTML='🪐 '+(i+1)+': <strong>'+o.ratio+'x</strong>';b.onclick=()=>{o.ratio=(o.ratio%8)+1;buildStudioUI()};ol.appendChild(b)});
+  refreshSavedSetsUI($('savedSetsSelect')&&$('savedSetsSelect').value);
 }
 function copySceneTo(i){scenes[i]=JSON.parse(JSON.stringify(scenes[currentScene]));alert('✅ Zkopírováno do '+['A','B','C','D'][i]+'!');}
-function saveProject(){localStorage.setItem('orbital_sacred_set',JSON.stringify({bpm,harmonyShift,scenes}));alert('💾 Tvůj Live Set byl uložen do paměti zařízení!');}
-function loadProject(){const d=localStorage.getItem('orbital_sacred_set');if(!d){alert('⚠️ V paměti zatím není žádný uložený set.');return;}const p=JSON.parse(d);scenes=p.scenes;harmonyShift=p.harmonyShift||0;setBPM(p.bpm||135);buildHexGrid();updateHint();if(studioOpen)buildStudioUI();alert('📂 Uložený Live Set načten!');}
+function saveProject(){
+  const sets=getSavedSets();
+  const defName='Set '+(sets.length+1);
+  const name=(prompt('Název setu:',defName)||'').trim()||defName;
+  const entry={id:'set_'+Date.now(),name,savedAt:new Date().toISOString(),bpm,harmonyShift,scenes:JSON.parse(JSON.stringify(scenes))};
+  sets.unshift(entry);
+  localStorage.setItem(SETS_KEY,JSON.stringify(sets));
+  refreshSavedSetsUI(entry.id);
+  alert('💾 Uloženo: '+name);
+}
+function loadProject(){
+  const sel=$('savedSetsSelect');const sets=getSavedSets();
+  if(!sets.length){alert('⚠️ V paměti zatím není žádný uložený set.');return}
+  const chosen=sets.find(s=>s.id===(sel&&sel.value))||sets[0];
+  scenes=JSON.parse(JSON.stringify(chosen.scenes));
+  harmonyShift=chosen.harmonyShift||0;
+  setBPM(chosen.bpm||135);
+  buildHexGrid();updateHint();
+  if(studioOpen)buildStudioUI();
+  refreshSavedSetsUI(chosen.id);
+  alert('📂 Načten set: '+chosen.name);
+}
+function deleteSelectedSet(){
+  const sel=$('savedSetsSelect');if(!sel||!sel.value)return;
+  const sets=getSavedSets().filter(s=>s.id!==sel.value);
+  localStorage.setItem(SETS_KEY,JSON.stringify(sets));
+  refreshSavedSetsUI();
+}
 
 function selectScene(i){currentScene=i;document.querySelectorAll('.scene-btn').forEach((b,idx)=>b.classList.toggle('active',idx===i));if(studioOpen)buildStudioUI()}
 function setBPM(v){bpm=parseInt(v);$('bpmText').textContent=bpm+' BPM';$('bpmSlider').value=bpm;if(lfoOsc&&audioCtx)lfoOsc.frequency.setTargetAtTime((bpm/60)*2,audioCtx.currentTime,.05)}
@@ -533,6 +589,7 @@ function toggleRecord(){
 
 buildHexGrid();
 updateHint();
+refreshSavedSetsUI();
 requestAnimationFrame(loop);
 if('serviceWorker'in navigator){
   window.addEventListener('load',()=>{
