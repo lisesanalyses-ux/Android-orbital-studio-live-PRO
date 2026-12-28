@@ -425,10 +425,10 @@ function setOrbitSpeed(v){orbitSpeedMult=parseInt(v)/100;$('orbSpdLbl').textCont
 function setLFO(v){const n=parseInt(v)/100;if(lfoGain&&audioCtx)lfoGain.gain.setTargetAtTime(n*1800,audioCtx.currentTime,.04)}
 function setBrake(e,on){if(e)e.preventDefault();initAudio();brakeOn=on;$('fxBrake').classList.toggle('engaged',on)}
 
-function setMacro(n,v){
+function setMacro(n,v,fromGyro=false){
   const norm=parseInt(v)/100;macros[n]=norm;$('m-'+n).value=v;if(!audioCtx)return;
-  if(n==='energy'){lpFilter.frequency.setTargetAtTime(350+norm*5500,audioCtx.currentTime,.04);lpFilter.Q.setTargetAtTime(1.2+norm*6.5,audioCtx.currentTime,.04);shaper.curve=makeCurve(norm*25);xyPos.x=norm;if(deckMode==='xy')drawXY()}
-  else if(n==='space'){delayWet.gain.setTargetAtTime(norm*.75,audioCtx.currentTime,.04);delayFb.gain.setTargetAtTime(.2+norm*.55,audioCtx.currentTime,.04);xyPos.y=1-norm;if(deckMode==='xy')drawXY()}
+  if(n==='energy'){lpFilter.frequency.setTargetAtTime(350+norm*5500,audioCtx.currentTime,.04);lpFilter.Q.setTargetAtTime(1.2+norm*6.5,audioCtx.currentTime,.04);shaper.curve=makeCurve(norm*25);xyPos.x=norm;if(!fromGyro&&deckMode==='xy')drawXY()}
+  else if(n==='space'){delayWet.gain.setTargetAtTime(norm*.75,audioCtx.currentTime,.04);delayFb.gain.setTargetAtTime(.2+norm*.55,audioCtx.currentTime,.04);xyPos.y=1-norm;if(!fromGyro&&deckMode==='xy')drawXY()}
 }
 
 let lastTap=0,lastTapLayer='';
@@ -479,28 +479,34 @@ function tapTempo(){const n=performance.now();tapTimes.push(n);if(tapTimes.lengt
 function togglePlay(){initAudio();isPlaying=!isPlaying;const b=$('playBtn');b.textContent=isPlaying?'⏹ STOP':'▶ START';b.classList.toggle('playing',isPlaying);if(isPlaying){currentStep=0;nextNoteTime=audioCtx.currentTime+.05;requestWakeLock()}}
 
 let gyroBaseBeta=null,gyroBaseGamma=null;
-let smoothX=0.5,smoothY=0.5;
+let smoothX=0.55,smoothY=0.40;
 
 function onGyro(e){
-  if(!gyroOn||e.beta===null)return;
-  if(gyroBaseBeta===null){gyroBaseBeta=e.beta;gyroBaseGamma=e.gamma||0}
+  if(!gyroOn||e.beta===null||Number.isNaN(e.beta))return;
+  const gamma=(typeof e.gamma==='number'&&!Number.isNaN(e.gamma))?e.gamma:0;
+  if(gyroBaseBeta===null){
+    gyroBaseBeta=e.beta;
+    gyroBaseGamma=gamma;
+    smoothX=(parseFloat($('m-energy').value)||55)/100;
+    smoothY=(parseFloat($('m-space').value)||40)/100;
+  }
   let dBeta=e.beta-gyroBaseBeta;
-  let dGamma=(e.gamma||0)-gyroBaseGamma;
-  if(Math.abs(dBeta)<2)dBeta=0;
-  if(Math.abs(dGamma)<2)dGamma=0;
+  let dGamma=gamma-gyroBaseGamma;
+  if(Math.abs(dBeta)<3)dBeta=0;
+  if(Math.abs(dGamma)<3)dGamma=0;
 
   const targetX=Math.max(0,Math.min(1,0.5+dGamma/70));
-  const targetY=Math.max(0,Math.min(1,0.5-dBeta/70));
+  const targetY=Math.max(0.1,Math.min(0.9,0.5-dBeta/90));
 
-  const alpha=0.18;
+  const alpha=0.14;
   smoothX+=(targetX-smoothX)*alpha;
   smoothY+=(targetY-smoothY)*alpha;
 
   $('gyroDot').style.left=(smoothX*100)+'%';
   $('gyroDot').style.top=((1-smoothY)*100)+'%';
 
-  setMacro('energy',Math.round(smoothX*100));
-  setMacro('space',Math.round(smoothY*100));
+  setMacro('energy',Math.round(smoothX*100),true);
+  setMacro('space',Math.round(smoothY*100),true);
 }
 
 async function toggleGyro(){
@@ -509,7 +515,9 @@ async function toggleGyro(){
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       try{const res=await DeviceOrientationEvent.requestPermission();if(res!=='granted'){alert('Povol přístup k senzorům pohybu.');return}}catch(err){return}
     }
-    gyroBaseBeta=null;gyroBaseGamma=null;smoothX=0.5;smoothY=0.5;
+    gyroBaseBeta=null;gyroBaseGamma=null;
+    smoothX=(parseFloat($('m-energy').value)||55)/100;
+    smoothY=(parseFloat($('m-space').value)||40)/100;
     gyroOn=true;window.addEventListener('deviceorientation',onGyro);b.classList.add('gyro-on');b.textContent='📱 GYRO: ZAP';
   }else{
     gyroOn=false;window.removeEventListener('deviceorientation',onGyro);b.classList.remove('gyro-on');b.textContent='📱 GYRO';
