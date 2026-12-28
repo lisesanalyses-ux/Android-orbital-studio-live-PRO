@@ -1,4 +1,4 @@
-const CACHE_NAME = 'orbital-sacred-v3';
+const CACHE_NAME = 'orbital-sacred-v,4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
