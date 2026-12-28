@@ -85,6 +85,11 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
     <button id="btnStudio" onclick="toggleStudio()">🎛️ STUDIO</button>
     <button onclick="scrollToZone('geoZone')">⭕</button>
     <button onclick="scrollToZone('torusZone')">⬡</button>
+    <select id="langSelect" onchange="setLang(this.value)" aria-label="Language" style="width:auto;margin-bottom:0;padding:4px 6px;min-height:33px">
+      <option value="cs">CS</option>
+      <option value="en">EN</option>
+      <option value="de">DE</option>
+    </select>
   </div>
   <div class="row">
     <button onclick="tapTempo()">TAP</button>
@@ -98,17 +103,25 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
 
 <div class="studio-drawer" id="studioDrawer">
   <div class="st-card">
-    <h3><span>🎹 16-Krokový Sekvencer</span><div class="row"><span style="color:var(--bass);font-size:.62rem">Basa:</span><button style="padding:2px 8px;min-height:24px" onclick="shiftBassNote(-1)">▼ Tón</button><button style="padding:2px 8px;min-height:24px" onclick="shiftBassNote(1)">▲ Tón</button></div></h3>
+    <h3><span data-i18n="seqTitle">🎹 16-Krokový Sekvencer</span><div class="row"><span style="color:var(--bass);font-size:.62rem" data-i18n="bassLabel">Basa:</span><button style="padding:2px 8px;min-height:24px" onclick="shiftBassNote(-1)" data-i18n="toneDown">▼ Tón</button><button style="padding:2px 8px;min-height:24px" onclick="shiftBassNote(1)" data-i18n="toneUp">▲ Tón</button></div></h3>
     <div id="sequencerGrid"></div>
   </div>
   <div class="st-cols">
     <div class="st-card">
-      <h3>🎸 Zvukové nástroje</h3>
-      <select onchange="bassWave=this.value"><option value="sawtooth">Basa: Analog Saw</option><option value="square">Basa: Acid 303</option><option value="triangle">Basa: Deep Sub</option></select>
-      <select onchange="leadWave=this.value"><option value="triangle">Torus/Planety: Warm Pad</option><option value="sine">Torus/Planety: Crystal Bell</option><option value="fm">Torus/Planety: FM Pluck</option></select>
+      <h3 data-i18n="instrumentsTitle">🎸 Zvukové nástroje</h3>
+      <select id="bassWaveSelect" onchange="bassWave=this.value">
+        <option value="sawtooth" data-i18n="bassSaw">Basa: Analog Saw</option>
+        <option value="square" data-i18n="bassSquare">Basa: Acid 303</option>
+        <option value="triangle" data-i18n="bassTri">Basa: Deep Sub</option>
+      </select>
+      <select id="leadWaveSelect" onchange="leadWave=this.value">
+        <option value="triangle" data-i18n="leadPad">Torus/Planety: Warm Pad</option>
+        <option value="sine" data-i18n="leadBell">Torus/Planety: Crystal Bell</option>
+        <option value="fm" data-i18n="leadFm">Torus/Planety: FM Pluck</option>
+      </select>
     </div>
     <div class="st-card">
-      <h3>🪐 Planety & Paměť Projektu</h3>
+      <h3 data-i18n="memoryTitle">🪐 Planety & Paměť Projektu</h3>
       <div id="studioOrbitList" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px"></div>
       <div class="row" style="margin-bottom:5px"><button style="flex:1" onclick="copySceneTo(1)">A → B</button><button style="flex:1" onclick="copySceneTo(2)">A → C</button><button style="flex:1" onclick="copySceneTo(3)">A → D</button></div>
       <div class="row" style="margin-bottom:5px">
@@ -116,8 +129,8 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
         <button onclick="deleteSelectedSet()">🗑️</button>
       </div>
       <div class="row">
-        <button style="flex:1;background:#065f46;border-color:#10b981" onclick="saveProject()">💾 ULOŽIT SET</button>
-        <button style="flex:1;background:#1e3a8a;border-color:#3b82f6" onclick="loadProject()">📂 NAČÍST SET</button>
+        <button style="flex:1;background:#065f46;border-color:#10b981" onclick="saveProject()" data-i18n="saveSet">💾 ULOŽIT SET</button>
+        <button style="flex:1;background:#1e3a8a;border-color:#3b82f6" onclick="loadProject()" data-i18n="loadSet">📂 NAČÍST SET</button>
       </div>
     </div>
   </div>
@@ -125,9 +138,9 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
 
 <div class="stage-grid">
   <div class="zone">
-    <div><div class="zone-lbl" style="margin-bottom:3px">Živé Scény</div><div class="scene-grid"><button class="scene-btn active" id="sc-0" onclick="selectScene(0)">A</button><button class="scene-btn" id="sc-1" onclick="selectScene(1)">B</button><button class="scene-btn" id="sc-2" onclick="selectScene(2)">C</button><button class="scene-btn" id="sc-3" onclick="selectScene(3)">D</button></div></div>
-    <div><div class="zone-lbl" style="margin-bottom:3px">Žánr</div><div class="genre-grid"><button class="genre-btn active" id="g-techno" onclick="applyGenre('techno')">Techno</button><button class="genre-btn" id="g-dnb" onclick="applyGenre('dnb')">DnB</button><button class="genre-btn" id="g-jungle" onclick="applyGenre('jungle')">Jungle</button><button class="genre-btn" id="g-house" onclick="applyGenre('house')">House</button><button class="genre-btn" id="g-dubstep" onclick="applyGenre('dubstep')">Dubstep</button></div></div>
-    <div style="display:flex;flex-direction:column;flex:1"><div class="zone-lbl" style="margin-bottom:3px">Mixer (Klep = Vybrat • 2x = Mute)</div><div class="mixer-grid">
+    <div><div class="zone-lbl" style="margin-bottom:3px" data-i18n="scenesLbl">Živé Scény</div><div class="scene-grid"><button class="scene-btn active" id="sc-0" onclick="selectScene(0)">A</button><button class="scene-btn" id="sc-1" onclick="selectScene(1)">B</button><button class="scene-btn" id="sc-2" onclick="selectScene(2)">C</button><button class="scene-btn" id="sc-3" onclick="selectScene(3)">D</button></div></div>
+    <div><div class="zone-lbl" style="margin-bottom:3px" data-i18n="genreLbl">Žánr</div><div class="genre-grid"><button class="genre-btn active" id="g-techno" onclick="applyGenre('techno')">Techno</button><button class="genre-btn" id="g-dnb" onclick="applyGenre('dnb')">DnB</button><button class="genre-btn" id="g-jungle" onclick="applyGenre('jungle')">Jungle</button><button class="genre-btn" id="g-house" onclick="applyGenre('house')">House</button><button class="genre-btn" id="g-dubstep" onclick="applyGenre('dubstep')">Dubstep</button></div></div>
+    <div style="display:flex;flex-direction:column;flex:1"><div class="zone-lbl" style="margin-bottom:3px" data-i18n="mixerLbl">Mixer (Klep = Vybrat • 2x = Mute)</div><div class="mixer-grid">
       <div class="mix-pad selected" id="mp-kick" style="border-color:var(--kick);color:var(--kick)" onclick="handlePadTap('kick')">🥁<span>KICK</span></div>
       <div class="mix-pad" id="mp-snare" style="border-color:var(--snare);color:var(--snare)" onclick="handlePadTap('snare')">🪘<span>SNARE</span></div>
       <div class="mix-pad" id="mp-hat" style="border-color:var(--hat);color:var(--hat)" onclick="handlePadTap('hat')">🥢<span>HAT</span></div>
@@ -147,7 +160,7 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
     <div class="mod-edge">
       <div class="macro-box" style="border-color:#10b981"><span style="color:#10b981">🪐 ORBIT <b id="orbSpdLbl">1.0x</b></span><input type="range" id="m-orbspd" min="20" max="300" value="100" oninput="setOrbitSpeed(this.value)"></div>
       <div class="macro-box" style="border-color:#38bdf8"><span style="color:#38bdf8">🌀 LFO WOBBLE</span><input type="range" id="m-lfo" min="0" max="100" value="0" oninput="setLFO(this.value)"></div>
-      <div class="gyro-hud" title="Indikátor náklonu gyroskopu"><div class="gyro-dot" id="gyroDot"></div></div>
+      <div class="gyro-hud" title="Gyro HUD"><div class="gyro-dot" id="gyroDot"></div></div>
       <button class="brake-btn" id="fxBrake" ontouchstart="setBrake(event,true)" ontouchend="setBrake(event,false)" onmousedown="setBrake(event,true)" onmouseup="setBrake(event,false)">🛑 BRAKE</button>
     </div>
   </div>
@@ -167,9 +180,9 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
       <canvas id="xyCanvas" width="400" height="230" class="hidden"></canvas>
     </div>
     <div class="fx-grid">
-      <button class="fx-btn" id="btnChord" onclick="toggleChord()">🔺 AKORD</button>
+      <button class="fx-btn" id="btnChord" onclick="toggleChord()" data-i18n="chordBtn">🔺 AKORD</button>
       <button class="fx-btn" id="btnMirror" onclick="toggleMirror()">🪞 MIRROR</button>
-      <button class="fx-btn" onclick="rotateHarmony(1)">🔄 PÓL</button>
+      <button class="fx-btn" onclick="rotateHarmony(1)" data-i18n="poleBtn">🔄 PÓL</button>
       <button class="fx-btn" id="fxWash" ontouchstart="setWash(event,true)" ontouchend="setWash(event,false)" onmousedown="setWash(event,true)" onmouseup="setWash(event,false)">🌊 WASH</button>
       <button class="fx-btn" id="fxRoll" ontouchstart="setRoll(event,true)" ontouchend="setRoll(event,false)" onmousedown="setRoll(event,true)" onmouseup="setRoll(event,false)">⚡ ROLL</button>
     </div>
@@ -178,6 +191,79 @@ select{width:100%;background:var(--card);color:#fff;border:1px solid var(--borde
 
 <script>
 const $=id=>document.getElementById(id);
+
+const LANG_KEY='orbital_sacred_lang';
+const I18N={
+  cs:{
+    playStart:'▶ START',playStop:'⏹ STOP',gyroOff:'📱 GYRO',gyroOn:'📱 GYRO: ZAP',
+    seqTitle:'🎹 16-Krokový Sekvencer',bassLabel:'Basa:',toneDown:'▼ Tón',toneUp:'▲ Tón',
+    instrumentsTitle:'🎸 Zvukové nástroje',
+    bassSaw:'Basa: Analog Saw',bassSquare:'Basa: Acid 303',bassTri:'Basa: Deep Sub',
+    leadPad:'Torus/Planety: Warm Pad',leadBell:'Torus/Planety: Crystal Bell',leadFm:'Torus/Planety: FM Pluck',
+    memoryTitle:'🪐 Planety & Paměť Projektu',saveSet:'💾 ULOŽIT SET',loadSet:'📂 NAČÍST SET',
+    noSets:'— Žádné uložené sety —',defaultSetName:'Set ',setPrompt:'Název setu:',
+    savedAlert:'💾 Uloženo: ',noSavedAlert:'⚠️ V paměti zatím není žádný uložený set.',loadedAlert:'📂 Načten set: ',
+    copiedAlert:'✅ Zkopírováno do ',gyroPermAlert:'Povol přístup k senzorům pohybu.',
+    scenesLbl:'Živé Scény',genreLbl:'Žánr',mixerLbl:'Mixer (Klep = Vybrat • 2x = Mute)',
+    layerLbl:'Vrstva',hintOrbits:'Táhni ↕ v kruhu = rychlost planet',hintShape:'Táhni ↕ = tvar • ↔ = rotace',poleLbl:'Pól',minor:'moll',
+    deckHex:'⬡ 2D Sacred Tonnetz',deckTorus:'🍩 3D Sacred Torus',deckXY:'🎛️ XY Performance Pad',
+    chordOff:'🔺 AKORD',chordOn:'🔺 AKORD: ZAP',poleBtn:'🔄 PÓL'
+  },
+  en:{
+    playStart:'▶ START',playStop:'⏹ STOP',gyroOff:'📱 GYRO',gyroOn:'📱 GYRO: ON',
+    seqTitle:'🎹 16-Step Sequencer',bassLabel:'Bass:',toneDown:'▼ Note',toneUp:'▲ Note',
+    instrumentsTitle:'🎸 Sound Engines',
+    bassSaw:'Bass: Analog Saw',bassSquare:'Bass: Acid 303',bassTri:'Bass: Deep Sub',
+    leadPad:'Torus/Planets: Warm Pad',leadBell:'Torus/Planets: Crystal Bell',leadFm:'Torus/Planets: FM Pluck',
+    memoryTitle:'🪐 Planets & Project Memory',saveSet:'💾 SAVE SET',loadSet:'📂 LOAD SET',
+    noSets:'— No saved sets —',defaultSetName:'Set ',setPrompt:'Set name:',
+    savedAlert:'💾 Saved: ',noSavedAlert:'⚠️ No saved set in memory yet.',loadedAlert:'📂 Loaded set: ',
+    copiedAlert:'✅ Copied to ',gyroPermAlert:'Please allow motion sensor access.',
+    scenesLbl:'Live Scenes',genreLbl:'Genre',mixerLbl:'Mixer (Tap = Select • 2x = Mute)',
+    layerLbl:'Layer',hintOrbits:'Drag ↕ in ring = planet speed',hintShape:'Drag ↕ = shape • ↔ = rotation',poleLbl:'Key',minor:'minor',
+    deckHex:'⬡ 2D Sacred Tonnetz',deckTorus:'🍩 3D Sacred Torus',deckXY:'🎛️ XY Performance Pad',
+    chordOff:'🔺 CHORD',chordOn:'🔺 CHORD: ON',poleBtn:'🔄 KEY'
+  },
+  de:{
+    playStart:'▶ START',playStop:'⏹ STOP',gyroOff:'📱 GYRO',gyroOn:'📱 GYRO: AN',
+    seqTitle:'🎹 16-Step-Sequencer',bassLabel:'Bass:',toneDown:'▼ Ton',toneUp:'▲ Ton',
+    instrumentsTitle:'🎸 Klangerzeuger',
+    bassSaw:'Bass: Analog Saw',bassSquare:'Bass: Acid 303',bassTri:'Bass: Deep Sub',
+    leadPad:'Torus/Planeten: Warm Pad',leadBell:'Torus/Planeten: Crystal Bell',leadFm:'Torus/Planeten: FM Pluck',
+    memoryTitle:'🪐 Planeten & Projektspeicher',saveSet:'💾 SET SPEICHERN',loadSet:'📂 SET LADEN',
+    noSets:'— Keine gespeicherten Sets —',defaultSetName:'Set ',setPrompt:'Set-Name:',
+    savedAlert:'💾 Gespeichert: ',noSavedAlert:'⚠️ Noch kein Set im Speicher.',loadedAlert:'📂 Set geladen: ',
+    copiedAlert:'✅ Kopiert nach ',gyroPermAlert:'Bitte Zugriff auf Bewegungssensoren erlauben.',
+    scenesLbl:'Live-Szenen',genreLbl:'Genre',mixerLbl:'Mixer (Tippen = Wählen • 2x = Mute)',
+    layerLbl:'Ebene',hintOrbits:'Ziehen ↕ im Ring = Planetentempo',hintShape:'Ziehen ↕ = Form • ↔ = Rotation',poleLbl:'Tonart',minor:'Moll',
+    deckHex:'⬡ 2D Sacred Tonnetz',deckTorus:'🍩 3D Sacred Torus',deckXY:'🎛️ XY Performance Pad',
+    chordOff:'🔺 AKKORD',chordOn:'🔺 AKKORD: AN',poleBtn:'🔄 TONART'
+  }
+};
+let currentLang=localStorage.getItem(LANG_KEY)||'cs';
+if(!I18N[currentLang])currentLang='cs';
+const t=k=>(I18N[currentLang]&&I18N[currentLang][k])||I18N.cs[k]||k;
+
+function applyI18n(){
+  document.documentElement.lang=currentLang;
+  if($('langSelect'))$('langSelect').value=currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key=el.getAttribute('data-i18n');
+    el.textContent=t(key);
+  });
+  const pb=$('playBtn');if(pb)pb.textContent=isPlaying?t('playStop'):t('playStart');
+  const gb=$('gyroBtn');if(gb)gb.textContent=gyroOn?t('gyroOn'):t('gyroOff');
+  const cb=$('btnChord');if(cb)cb.textContent=chordMode?t('chordOn'):t('chordOff');
+  switchDeck(deckMode);
+  updateHint();
+  refreshSavedSetsUI($('savedSetsSelect')&&$('savedSetsSelect').value);
+}
+function setLang(lang){
+  if(!I18N[lang])return;
+  currentLang=lang;
+  localStorage.setItem(LANG_KEY,lang);
+  applyI18n();
+}
 
 let wakeLock=null;
 async function requestWakeLock(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -446,16 +532,16 @@ function handlePadTap(l){
   lastTap=now;lastTapLayer=l;document.querySelectorAll('.mix-pad').forEach(p=>p.classList.remove('selected'));$('mp-'+selectedLayer).classList.add('selected');updateHint();
 }
 function updateHint(){
-  const txt=selectedLayer==='orbits'?'Táhni ↕ v kruhu = rychlost planet':'Táhni ↕ = tvar • ↔ = rotace';
-  $('geoHint').innerHTML='Vrstva: <strong style="color:'+colors[selectedLayer]+'">'+selectedLayer.toUpperCase()+'</strong> • '+txt+' • Pól: <strong style="color:var(--torus)">'+noteNames[(2+harmonyShift)%12]+' moll</strong>';
+  const txt=selectedLayer==='orbits'?t('hintOrbits'):t('hintShape');
+  $('geoHint').innerHTML=t('layerLbl')+': <strong style="color:'+colors[selectedLayer]+'">'+selectedLayer.toUpperCase()+'</strong> • '+txt+' • '+t('poleLbl')+': <strong style="color:var(--torus)">'+noteNames[(2+harmonyShift)%12]+' '+t('minor')+'</strong>';
 }
 
 function switchDeck(m){
   deckMode=m;['hex','torus','xy'].forEach(k=>$(k+'Canvas').classList.toggle('hidden',m!==k));
   $('btnViewHex').classList.toggle('torus-on',m==='hex');$('btnViewTorus').classList.toggle('torus-on',m==='torus');$('btnViewXY').classList.toggle('active',m==='xy');
-  $('deckTitle').textContent=m==='hex'?'⬡ 2D Sacred Tonnetz':(m==='torus'?'🍩 3D Sacred Torus':'🎛️ XY Performance Pad');if(m==='xy')drawXY();
+  $('deckTitle').textContent=m==='hex'?t('deckHex'):(m==='torus'?t('deckTorus'):t('deckXY'));if(m==='xy')drawXY();
 }
-function toggleChord(){chordMode=!chordMode;const b=$('btnChord');b.textContent=chordMode?'🔺 AKORD: ZAP':'🔺 AKORD';b.classList.toggle('chord-on',chordMode)}
+function toggleChord(){chordMode=!chordMode;const b=$('btnChord');b.textContent=chordMode?t('chordOn'):t('chordOff');b.classList.toggle('chord-on',chordMode)}
 function toggleMirror(){mirrorMode=!mirrorMode;$('btnMirror').classList.toggle('mirror-on',mirrorMode)}
 function rotateHarmony(s){harmonyShift=(harmonyShift+s)%12;buildHexGrid();updateHint();if(studioOpen)buildStudioUI()}
 function setWash(e,on){if(e)e.preventDefault();initAudio();washOn=on;$('fxWash').classList.toggle('engaged',on);if(hpFilter)hpFilter.frequency.setTargetAtTime(on?700:20,audioCtx.currentTime,.05)}
@@ -467,14 +553,14 @@ function getSavedSets(){
     const list=JSON.parse(localStorage.getItem(SETS_KEY)||'[]');
     if(Array.isArray(list)&&list.length)return list;
     const legacy=localStorage.getItem('orbital_sacred_set');
-    if(legacy){const p=JSON.parse(legacy);return[{id:'legacy',name:'Původní set',savedAt:'',bpm:p.bpm||135,harmonyShift:p.harmonyShift||0,scenes:p.scenes}]}
+    if(legacy){const p=JSON.parse(legacy);return[{id:'legacy',name:'Set 0',savedAt:'',bpm:p.bpm||135,harmonyShift:p.harmonyShift||0,scenes:p.scenes}]}
     return[];
   }catch(e){return[]}
 }
 function refreshSavedSetsUI(selectId){
   const sel=$('savedSetsSelect');if(!sel)return;
   const sets=getSavedSets();sel.innerHTML='';
-  if(!sets.length){const o=document.createElement('option');o.value='';o.textContent='— Žádné uložené sety —';sel.appendChild(o);return}
+  if(!sets.length){const o=document.createElement('option');o.value='';o.textContent=t('noSets');sel.appendChild(o);return}
   sets.forEach(s=>{
     const o=document.createElement('option');o.value=s.id;
     o.textContent=s.name+(s.bpm?' ('+s.bpm+' BPM)':'');
@@ -494,20 +580,20 @@ function buildStudioUI(){
   const ol=$('studioOrbitList');ol.innerHTML='';sc.orbits.forEach((o,i)=>{const b=document.createElement('button');b.style.fontSize='.65rem';b.innerHTML='🪐 '+(i+1)+': <strong>'+o.ratio+'x</strong>';b.onclick=()=>{o.ratio=(o.ratio%8)+1;buildStudioUI()};ol.appendChild(b)});
   refreshSavedSetsUI($('savedSetsSelect')&&$('savedSetsSelect').value);
 }
-function copySceneTo(i){scenes[i]=JSON.parse(JSON.stringify(scenes[currentScene]));alert('✅ Zkopírováno do '+['A','B','C','D'][i]+'!');}
+function copySceneTo(i){scenes[i]=JSON.parse(JSON.stringify(scenes[currentScene]));alert(t('copiedAlert')+['A','B','C','D'][i]+'!');}
 function saveProject(){
   const sets=getSavedSets();
-  const defName='Set '+(sets.length+1);
-  const name=(prompt('Název setu:',defName)||'').trim()||defName;
+  const defName=t('defaultSetName')+(sets.length+1);
+  const name=(prompt(t('setPrompt'),defName)||'').trim()||defName;
   const entry={id:'set_'+Date.now(),name,savedAt:new Date().toISOString(),bpm,harmonyShift,scenes:JSON.parse(JSON.stringify(scenes))};
   sets.unshift(entry);
   localStorage.setItem(SETS_KEY,JSON.stringify(sets));
   refreshSavedSetsUI(entry.id);
-  alert('💾 Uloženo: '+name);
+  alert(t('savedAlert')+name);
 }
 function loadProject(){
   const sel=$('savedSetsSelect');const sets=getSavedSets();
-  if(!sets.length){alert('⚠️ V paměti zatím není žádný uložený set.');return}
+  if(!sets.length){alert(t('noSavedAlert'));return}
   const chosen=sets.find(s=>s.id===(sel&&sel.value))||sets[0];
   scenes=JSON.parse(JSON.stringify(chosen.scenes));
   harmonyShift=chosen.harmonyShift||0;
@@ -515,7 +601,7 @@ function loadProject(){
   buildHexGrid();updateHint();
   if(studioOpen)buildStudioUI();
   refreshSavedSetsUI(chosen.id);
-  alert('📂 Načten set: '+chosen.name);
+  alert(t('loadedAlert')+chosen.name);
 }
 function deleteSelectedSet(){
   const sel=$('savedSetsSelect');if(!sel||!sel.value)return;
@@ -532,7 +618,7 @@ function applyGenre(g){document.querySelectorAll('.genre-btn').forEach(b=>b.clas
 
 let tapTimes=[];
 function tapTempo(){const n=performance.now();tapTimes.push(n);if(tapTimes.length>4)tapTimes.shift();if(tapTimes.length>=2){let d=0;for(let i=1;i<tapTimes.length;i++)d+=tapTimes[i]-tapTimes[i-1];setBPM(Math.max(75,Math.min(180,Math.round(60000/(d/(tapTimes.length-1))))))}}
-function togglePlay(){initAudio();isPlaying=!isPlaying;const b=$('playBtn');b.textContent=isPlaying?'⏹ STOP':'▶ START';b.classList.toggle('playing',isPlaying);if(isPlaying){currentStep=0;nextNoteTime=audioCtx.currentTime+.05;requestWakeLock()}}
+function togglePlay(){initAudio();isPlaying=!isPlaying;const b=$('playBtn');b.textContent=isPlaying?t('playStop'):t('playStart');b.classList.toggle('playing',isPlaying);if(isPlaying){currentStep=0;nextNoteTime=audioCtx.currentTime+.05;requestWakeLock()}}
 
 let gyroBaseBeta=null,gyroBaseGamma=null;
 let smoothX=0.55,smoothY=0.40;
@@ -569,14 +655,14 @@ async function toggleGyro(){
   initAudio();const b=$('gyroBtn');
   if(!gyroOn){
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-      try{const res=await DeviceOrientationEvent.requestPermission();if(res!=='granted'){alert('Povol přístup k senzorům pohybu.');return}}catch(err){return}
+      try{const res=await DeviceOrientationEvent.requestPermission();if(res!=='granted'){alert(t('gyroPermAlert'));return}}catch(err){return}
     }
     gyroBaseBeta=null;gyroBaseGamma=null;
     smoothX=(parseFloat($('m-energy').value)||55)/100;
     smoothY=(parseFloat($('m-space').value)||40)/100;
-    gyroOn=true;window.addEventListener('deviceorientation',onGyro);b.classList.add('gyro-on');b.textContent='📱 GYRO: ZAP';
+    gyroOn=true;window.addEventListener('deviceorientation',onGyro);b.classList.add('gyro-on');b.textContent=t('gyroOn');
   }else{
-    gyroOn=false;window.removeEventListener('deviceorientation',onGyro);b.classList.remove('gyro-on');b.textContent='📱 GYRO';
+    gyroOn=false;window.removeEventListener('deviceorientation',onGyro);b.classList.remove('gyro-on');b.textContent=t('gyroOff');
     $('gyroDot').style.left='50%';$('gyroDot').style.top='50%';
   }
 }
@@ -588,8 +674,7 @@ function toggleRecord(){
 }
 
 buildHexGrid();
-updateHint();
-refreshSavedSetsUI();
+applyI18n();
 requestAnimationFrame(loop);
 if('serviceWorker'in navigator){
   window.addEventListener('load',()=>{
